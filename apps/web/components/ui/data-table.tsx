@@ -9,7 +9,6 @@ export type TableColumn<Row> = {
   cell: (row: Row, index: number) => ReactNode;
   className?: string;
   headerClassName?: string;
-  hideOnMobile?: boolean;
 };
 
 export function DataTable<Row extends { id: string }>({
@@ -34,13 +33,13 @@ export function DataTable<Row extends { id: string }>({
   }
   return (
     <div className={cn("overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm", className)}>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[39rem] border-collapse text-left text-sm">
-          <caption className="sr-only">{caption}</caption>
+      <div role="region" tabIndex={0} aria-label={caption} className="overflow-x-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-950">
+        <table className="w-full min-w-[42rem] border-collapse text-left text-sm">
+          <caption className="sr-only">{caption}. Scroll horizontally to view every column.</caption>
           <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr>
               {columns.map((column) => (
-                <th key={column.id} scope="col" className={cn("px-4 py-3 font-semibold", column.hideOnMobile ? "hidden sm:table-cell" : "", column.headerClassName)}>
+                <th key={column.id} scope="col" className={cn("px-4 py-3 font-semibold", column.headerClassName)}>
                   {column.header}
                 </th>
               ))}
@@ -49,9 +48,9 @@ export function DataTable<Row extends { id: string }>({
           </thead>
           <tbody className="divide-y divide-slate-100">
             {rows.map((row, rowIndex) => (
-              <tr key={row.id} className={cn("text-slate-700", onRowClick ? "transition-colors hover:bg-slate-50 focus-within:bg-slate-50" : "")}>
+              <tr key={row.id} className={cn("text-slate-700", onRowClick ? "transition-colors motion-reduce:transition-none hover:bg-slate-50 focus-within:bg-slate-50" : "")}>
                 {columns.map((column) => (
-                  <td key={column.id} className={cn("px-4 py-3 align-middle", column.hideOnMobile ? "hidden sm:table-cell" : "", column.className)}>
+                  <td key={column.id} className={cn("px-4 py-3 align-middle", column.className)}>
                     {column.cell(row, rowIndex)}
                   </td>
                 ))}

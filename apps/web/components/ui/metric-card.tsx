@@ -3,32 +3,44 @@ import { cn } from "../../lib/ui";
 import { Icon } from "./icons";
 import { StatusBadge, type StatusTone } from "./status";
 
-export type MetricChange = {
-  label: string;
-  direction?: "up" | "down" | "flat";
+export type MetricValue = {
+  value: ReactNode;
+  unit: string;
+};
+
+export type MetricBand =
+  | { kind: "range"; low: ReactNode; high: ReactNode }
+  | { kind: "plusMinus"; amount: ReactNode };
+
+export type MetricProvenance = "measured" | "estimated" | "assumed";
+
+const provenanceLabel: Record<MetricProvenance, string> = {
+  measured: "Measured",
+  estimated: "Estimated",
+  assumed: "Assumed",
 };
 
 export function MetricCard({
   label,
   value,
-  unit,
   provenance,
+  explain,
   asOf,
+  band,
   change,
   tone = "neutral",
   note,
-  action,
   className,
 }: {
   label: string;
-  value: ReactNode;
-  unit?: string;
-  provenance?: string;
+  value: MetricValue;
+  provenance: MetricProvenance;
+  explain: { onExplain: () => void; label?: string };
   asOf?: string;
-  change?: MetricChange;
+  band?: MetricBand;
+  change?: { label: string; direction?: "up" | "down" | "flat" };
   tone?: StatusTone;
   note?: ReactNode;
-  action?: ReactNode;
   className?: string;
 }) {
   const directionText = change?.direction === "up" ? "increased" : change?.direction === "down" ? "decreased" : "unchanged";
@@ -38,29 +50,27 @@ export function MetricCard({
         <div>
           <p className="text-sm font-medium text-slate-700">{label}</p>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
-            <strong className="text-2xl font-semibold tracking-tight text-slate-950">{value}</strong>
-            {unit ? <span className="text-sm font-medium text-slate-600">{unit}</span> : null}
+            <strong className="text-2xl font-semibold tracking-tight text-slate-950">{value.value}</strong>
+            <span className="text-sm font-medium text-slate-600">{value.unit}</span>
           </div>
         </div>
-        {action ? <div className="shrink-0">{action}</div> : null}
+        <button type="button" onClick={explain.onExplain} className="min-h-11 rounded-lg px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-950">
+          {explain.label || "Explain"}
+        </button>
       </div>
-      {(change || provenance || asOf || note) ? (
-        <div className="mt-3 border-t border-slate-100 pt-3">
-          {change ? (
-            <StatusBadge tone={tone}>
-              <span className="sr-only">{directionText}: </span>
-              {change.label}
-            </StatusBadge>
-          ) : null}
-          {note ? <div className="mt-2 text-xs leading-4 text-slate-600">{note}</div> : null}
-          {provenance || asOf ? (
-            <p className="mt-2 flex items-start gap-1 text-xs leading-4 text-slate-500">
-              <Icon name="file" className="mt-px h-3.5 w-3.5" />
-              <span>{provenance || "Source not specified"}{asOf ? " | " + asOf : ""}</span>
-            </p>
-          ) : null}
+      <div className="mt-3 border-t border-slate-100 pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {change ? <StatusBadge tone={tone}><span className="sr-only">{directionText}: </span>{change.label}</StatusBadge> : null}
+          <StatusBadge tone="neutral">{provenanceLabel[provenance]}</StatusBadge>
         </div>
-      ) : null}
+        {band?.kind === "range" ? <p className="mt-2 text-xs leading-4 text-slate-600">Range {band.low} to {band.high}</p> : null}
+        {band?.kind === "plusMinus" ? <p className="mt-2 text-xs leading-4 text-slate-600">Plus or minus {band.amount}</p> : null}
+        {note ? <div className="mt-2 text-xs leading-4 text-slate-600">{note}</div> : null}
+        <p className="mt-2 flex items-start gap-1 text-xs leading-4 text-slate-500">
+          <Icon name="file" className="mt-px h-3.5 w-3.5" />
+          <span>Provenance: {provenanceLabel[provenance]}{asOf ? " | " + asOf : ""}</span>
+        </p>
+      </div>
     </article>
   );
 }

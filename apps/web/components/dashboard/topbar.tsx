@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { cn, formatAsOf } from "../../lib/ui";
+import { cn, formatAsOf, type FarmAsOf } from "../../lib/ui";
 import { Icon } from "../ui/icons";
 
 export function DemoBanner({
-  children = "Demo data is shown. Values are illustrative and should be validated before use.",
+  children = "Illustrative records are shown. Validate the reporting context before using this view.",
 }: {
   children?: ReactNode;
 }) {
@@ -11,7 +11,7 @@ export function DemoBanner({
     <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-950" role="status">
       <div className="mx-auto flex max-w-screen-2xl items-start gap-2">
         <Icon name="info" className="mt-0.5 h-4 w-4" />
-        <p><span className="font-semibold">Demo mode.</span> {children}</p>
+        <p><span className="font-semibold">Demo context.</span> {children}</p>
       </div>
     </div>
   );
@@ -26,7 +26,7 @@ export function Topbar({
 }: {
   title: string;
   description?: string;
-  asOf?: Date | string;
+  asOf?: FarmAsOf;
   actions?: ReactNode;
   className?: string;
 }) {

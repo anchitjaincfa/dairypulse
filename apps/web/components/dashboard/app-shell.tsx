@@ -4,6 +4,15 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { cn } from "../../lib/ui";
 import { Icon, type IconName } from "../ui/icons";
+import { Drawer } from "../ui/overlay";
+
+export type NavigationLinkProps = {
+  href: string;
+  className: string;
+  current?: boolean;
+  onNavigate?: () => void;
+  children: ReactNode;
+};
 
 export type NavigationItem = {
   label: string;
@@ -11,6 +20,7 @@ export type NavigationItem = {
   icon?: IconName;
   current?: boolean;
   badge?: string;
+  renderLink?: (props: NavigationLinkProps) => ReactNode;
 };
 
 function Navigation({
@@ -22,23 +32,29 @@ function Navigation({
 }) {
   return (
     <nav aria-label="Primary navigation" className="space-y-1 p-3">
-      {items.map((item) => (
-        <a
-          key={item.href}
-          href={item.href}
-          aria-current={item.current ? "page" : undefined}
-          onClick={onNavigate}
-          className={cn(
-            "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-950",
-            item.current ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"
-          )}
-        >
-          {item.icon ? <Icon name={item.icon} className="h-5 w-5" /> : <span className="h-5 w-5" aria-hidden="true" />}
-          <span className="min-w-0 flex-1 truncate">{item.label}</span>
-          {item.badge ? <span className={cn("rounded-full px-2 py-0.5 text-xs", item.current ? "bg-white/15 text-white" : "bg-slate-100 text-slate-700")}>{item.badge}</span> : null}
-        </a>
-      ))}
+      {items.map((item) => {
+        const className = cn(
+          "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-950",
+          item.current ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"
+        );
+        const children = <><>{item.icon ? <Icon name={item.icon} className="h-5 w-5" /> : <span className="h-5 w-5" aria-hidden="true" />}</><span className="min-w-0 flex-1 truncate">{item.label}</span>{item.badge ? <span className={cn("rounded-full px-2 py-0.5 text-xs", item.current ? "bg-white/15 text-white" : "bg-slate-100 text-slate-700")}>{item.badge}</span> : null}</>;
+        const props: NavigationLinkProps = { href: item.href, className, current: item.current, onNavigate, children };
+        return item.renderLink ? <div key={item.href}>{item.renderLink(props)}</div> : (
+          <a key={item.href} href={item.href} aria-current={item.current ? "page" : undefined} onClick={onNavigate} className={className}>{children}</a>
+        );
+      })}
     </nav>
+  );
+}
+
+export function SyntheticDataBanner() {
+  return (
+    <div className="border-b border-slate-300 bg-slate-100 px-4 py-2 text-sm text-slate-900" role="status">
+      <div className="mx-auto flex max-w-screen-2xl items-start gap-2">
+        <Icon name="info" className="mt-0.5 h-4 w-4" />
+        <p><span className="font-semibold">Synthetic data ºw^~)Þt not from a real farm.</span> Values are for interface demonstration only.</p>
+      </div>
+    </div>
   );
 }
 
@@ -63,25 +79,17 @@ export function AppShell({
         <div className="min-h-0 flex-1 overflow-y-auto"><Navigation items={navigation} /></div>
         {footer ? <div className="border-t border-slate-200 p-3">{footer}</div> : null}
       </aside>
-      {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="presentation">
-          <button type="button" aria-label="Close navigation" className="absolute inset-0 cursor-default bg-slate-950/35" onClick={() => setOpen(false)} />
-          <aside className="relative flex h-full w-[min(19rem,86vw)] flex-col bg-white shadow-2xl" aria-label="Mobile navigation">
-            <div className="flex min-h-16 items-center justify-between border-b border-slate-200 px-5 text-lg font-semibold">
-              {brand}
-              <button type="button" onClick={() => setOpen(false)} className="grid min-h-11 min-w-11 place-items-center rounded-lg hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-950" aria-label="Close navigation"><Icon name="close" /></button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto"><Navigation items={navigation} onNavigate={() => setOpen(false)} /></div>
-            {footer ? <div className="border-t border-slate-200 p-3">{footer}</div> : null}
-          </aside>
-        </div>
-      ) : null}
+      <Drawer open={open} onClose={() => setOpen(false)} title="Navigation" description="Move between dashboard sections." className="max-w-[19rem]" footer={footer}>
+        <div className="mb-3 border-b border-slate-200 pb-3 text-lg font-semibold">{brand}</div>
+        <Navigation items={navigation} onNavigate={() => setOpen(false)} />
+      </Drawer>
       <div className="lg:pl-72">
         <div className="flex min-h-16 items-center border-b border-slate-200 bg-white px-4 lg:hidden">
           <button type="button" onClick={() => setOpen(true)} className="grid min-h-11 min-w-11 place-items-center rounded-lg text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-950" aria-label="Open navigation"><Icon name="menu" /></button>
           <span className="ml-2 text-base font-semibold">{brand}</span>
           {utility ? <div className="ml-auto">{utility}</div> : null}
         </div>
+        <SyntheticDataBanner />
         <main>{children}</main>
       </div>
     </div>

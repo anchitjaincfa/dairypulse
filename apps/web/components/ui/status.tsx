@@ -54,7 +54,7 @@ export function Notice({
     <section className={cn("flex gap-3 rounded-xl border p-3.5", toneClasses[tone], className)} role={tone === "negative" || tone === "attention" ? "alert" : "status"}>
       <Icon name={toneIcons[tone]} className="mt-0.5 h-5 w-5" />
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-semibold">{title}</h2>
+        <p className="text-sm font-semibold">{title}</p>
         {children ? <div className="mt-1 text-sm leading-5 opacity-90">{children}</div> : null}
       </div>
       {action ? <div className="shrink-0 self-center">{action}</div> : null}
@@ -81,9 +81,9 @@ export function StatePanel({
     <section className={cn("grid min-h-52 place-items-center rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center", className)} aria-live={isError ? "assertive" : "polite"}>
       <div className="max-w-sm">
         <div className={cn("mx-auto grid h-11 w-11 place-items-center rounded-full border", isError ? "border-rose-300 bg-rose-50 text-rose-900" : "border-slate-300 bg-slate-50 text-slate-700")}>
-          <Icon name={icon} className={cn("h-5 w-5", kind === "loading" ? "animate-spin" : "")} />
+          <Icon name={icon} className={cn("h-5 w-5", kind === "loading" ? "animate-spin motion-reduce:animate-none" : "")} />
         </div>
-        <h2 className="mt-3 text-sm font-semibold text-slate-950">{title}</h2>
+        <p className="mt-3 text-sm font-semibold text-slate-950">{title}</p>
         {children ? <div className="mt-1 text-sm leading-5 text-slate-600">{children}</div> : null}
         {action ? <div className="mt-4">{action}</div> : null}
       </div>
@@ -92,5 +92,5 @@ export function StatePanel({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn("animate-pulse rounded bg-slate-200", className)} />;
+  return <div aria-hidden="true" className={cn("animate-pulse rounded bg-slate-200 motion-reduce:animate-none", className)} />;
 }

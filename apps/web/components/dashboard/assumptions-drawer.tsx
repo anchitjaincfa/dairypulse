@@ -13,6 +13,9 @@ export type Assumption = {
   source?: string;
   status?: string;
   tone?: StatusTone;
+  version: string;
+  effectiveDate: string;
+  changedBy: string;
 };
 
 export function AssumptionsDrawer({
@@ -29,7 +32,7 @@ export function AssumptionsDrawer({
   footer?: ReactNode;
 }) {
   return (
-    <Drawer open={open} onClose={onClose} title="Assumptions" description="Inputs used to calculate this scenario. Review source and timing before changing values." footer={footer}>
+    <Drawer open={open} onClose={onClose} title="Assumptions" description="Inputs used to calculate this scenario. Review source, version, and effective date before changing values." footer={footer}>
       <dl className="divide-y divide-slate-200">
         {assumptions.map((assumption) => (
           <div key={assumption.id} className="py-4 first:pt-0">
@@ -39,6 +42,7 @@ export function AssumptionsDrawer({
                 <dd className="mt-1 text-sm text-slate-700">{assumption.value}</dd>
                 {assumption.detail ? <dd className="mt-1 text-xs leading-4 text-slate-600">{assumption.detail}</dd> : null}
                 {assumption.source ? <dd className="mt-2 flex gap-1 text-xs text-slate-500"><Icon name="file" className="h-3.5 w-3.5" />{assumption.source}</dd> : null}
+                <dd className="mt-2 grid grid-cols-1 gap-x-3 gap-y-1 text-xs text-slate-500 sm:grid-cols-3"><span>Version: {assumption.version}</span><span>Effective: {assumption.effectiveDate}</span><span>Changed by: {assumption.changedBy}</span></dd>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-2">
                 {assumption.status ? <StatusBadge tone={assumption.tone}>{assumption.status}</StatusBadge> : null}
