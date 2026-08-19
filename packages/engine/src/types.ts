@@ -30,13 +30,13 @@ export interface DowntimeEvent {
 
 export interface FarmDayInput {
   date: ISODate;
-  /** Number of cows producing milk during this calendar day. */
-  milkingCowDays: number;
+  /** Number of cows producing milk during this calendar day; may be absent when unknown. */
+  milkingCowDays?: number;
   robotMilk: RobotMilkRecord[];
   /** Omit this on no-pickup days. A zero value is treated as non-comparable. */
   tankMilk?: TankMilkRecord;
   feedInvoice?: FeedInvoice;
-  milkPricePerKg: number;
+  milkPricePerKg?: number;
   knownRobotIds?: RobotId[];
   expectedFeedKg?: number;
   downtime?: DowntimeEvent[];
@@ -57,7 +57,16 @@ export type AssumptionKey =
   | "dqIncompleteRobotPenalty"
   | "dqIncompleteRobotMaxPenalty"
   | "dqDuplicateRobotPenalty"
-  | "hoursPerDay";
+  | "dqQuarantinedRobotPenalty"
+  | "dqInvalidTankPenalty"
+  | "dqInvalidFeedInvoicePenalty"
+  | "dqInvalidMilkPricePenalty"
+  | "dqNoCowDenominatorPenalty"
+  | "hoursPerDay"
+  | "maxRobotMilkKgPerDay"
+  | "maxTankMilkKgPerDay"
+  | "maxMilkPricePerKg"
+  | "maxFeedKgPerDay";
 
 export interface Assumption {
   /** Immutable, versioned identifier surfaced in calculation traces. */
@@ -88,24 +97,38 @@ export interface BoundedEstimate {
   relativeBandPct: number;
 }
 
+export interface PerCowDayEstimate {
+  estimated: number | null;
+  low: number | null;
+  high: number | null;
+  relativeBandPct: number | null;
+  denominatorStatus: "available" | "no_denominator";
+  milkingCowDays: number | null;
+}
+
 export interface MilkValueEstimate extends BoundedEstimate {
   milkKg: number;
   pricePerKg: number;
-  source: "tank_pickup" | "robot_records";
-  perCowDay: BoundedEstimate;
+  /** Revenue and modeled-feed production basis is always quarantined robot records. */
+  source: "robot_records";
+  perCowDay: PerCowDayEstimate;
   provenance: CalculationTrace;
 }
+
+export type MissingInvoiceFallbackPolicy = "invoice_present" | "retain_raw_estimate_digest_suppressed";
 
 export interface FeedCostEstimate extends BoundedEstimate {
   feedKg: number;
   cost: number;
   costPerKg: number;
   source: "invoice" | "modeled";
-  perCowDay: BoundedEstimate;
+  fallbackPolicy: MissingInvoiceFallbackPolicy;
+  perCowDay: PerCowDayEstimate;
   provenance: CalculationTrace;
 }
 
 export type ReconciliationStatus = "reconciled" | "review" | "investigate" | "not_comparable";
+export type PickupComparisonState = "comparable" | "no_pickup" | "invalid_pickup";
 
 export interface RobotTankReconciliation {
   robotMilkKg: number;
@@ -114,6 +137,7 @@ export interface RobotTankReconciliation {
   variancePct: number | null;
   status: ReconciliationStatus;
   comparable: boolean;
+  pickupComparisonState: PickupComparisonState;
   provenance: CalculationTrace;
 }
 
@@ -121,7 +145,12 @@ export type DqReasonCode =
   | "MISSING_FEED_INVOICE"
   | "ROBOT_TO_TANK_DRIFT"
   | "INCOMPLETE_ROBOT_COVERAGE"
-  | "DUPLICATE_ROBOT_RECORD";
+  | "DUPLICATE_ROBOT_RECORD"
+  | "QUARANTINED_ROBOT_RECORD"
+  | "INVALID_TANK_PICKUP"
+  | "INVALID_FEED_INVOICE"
+  | "INVALID_MILK_PRICE"
+  | "NO_COW_DENOMINATOR";
 
 export interface DqReason {
   code: DqReasonCode;
@@ -130,11 +159,17 @@ export interface DqReason {
   assumptionIds: string[];
 }
 
+export interface QuarantinedRobotRecord {
+  robotId: RobotId;
+  reason: "duplicate" | "nonpositive_or_nonfinite" | "implausible";
+}
+
 export interface DataQualityScore {
   score: number;
   reasons: DqReason[];
-  /** Extra records excluded from computation to prevent double counting. */
+  /** Extra records excluded from computation to prevent double counting or invalid inputs. */
   quarantinedRobotIds: RobotId[];
+  quarantinedRobotRecords: QuarantinedRobotRecord[];
   assumptionIds: string[];
 }
 
@@ -146,31 +181,44 @@ export type VarianceDriverKind =
 
 export interface VarianceDriver {
   kind: VarianceDriverKind;
+  classification: "ranked_variance" | "uncertainty";
   direction: "adverse" | "favorable" | "neutral";
+  /** All driver impacts are normalized to currency. */
   estimatedImpact: number;
-  unit: "kg" | "currency" | "percent";
+  unit: "currency";
+  /** Downtime loss is gross; it does not offset possible sibling-box recovery. */
+  impactBasis: "gross" | "net" | "uncertainty";
   detail: string;
-  assumptionIds: string[];
+  provenance: CalculationTrace;
 }
 
-/** Primary IOFC values are expressed in currency per cow-day. */
-export interface IncomeOverFeedCostEstimate extends BoundedEstimate {
+/** Primary IOFC values are expressed in currency per cow-day when a denominator is available. */
+export interface IncomeOverFeedCostEstimate extends PerCowDayEstimate {
   basis: "currency_per_cow_day";
-  milkingCowDays: number;
   total: BoundedEstimate;
   provenance: CalculationTrace;
 }
 
+export interface CalculationContext {
+  /** Prior records, ordered oldest to newest. The last seven feed outage baselines. */
+  trailingFarmDays?: FarmDayInput[];
+  previousMetrics?: Pick<DailyMetrics, "feedCost">;
+}
+
 export interface DailyMetrics {
   date: ISODate;
-  milkingCowDays: number;
+  milkingCowDays: number | null;
+  productionBasis: "robot_records";
   milkValue: MilkValueEstimate;
   feedCost: FeedCostEstimate;
   /** The primary result: estimated Income Over Feed Cost per cow-day. */
   incomeOverFeedCost: IncomeOverFeedCostEstimate;
   reconciliation: RobotTankReconciliation;
   dataQuality: DataQualityScore;
+  /** Ranked, capped economic variance drivers only. */
   varianceDrivers: VarianceDriver[];
+  /** Separate uncertainty items; intentionally excluded from adverse-driver ranking. */
+  uncertaintyDrivers: VarianceDriver[];
   assumptionIds: string[];
 }
 
