@@ -56,7 +56,8 @@ export type AssumptionKey =
   | "dqReconciliationInvestigatePenalty"
   | "dqIncompleteRobotPenalty"
   | "dqIncompleteRobotMaxPenalty"
-  | "dqDuplicateRobotPenalty";
+  | "dqDuplicateRobotPenalty"
+  | "hoursPerDay";
 
 export interface Assumption {
   /** Immutable, versioned identifier surfaced in calculation traces. */

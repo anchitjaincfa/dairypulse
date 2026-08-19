@@ -32,6 +32,7 @@ const assumptions: AssumptionSet = {
   dqIncompleteRobotPenalty: { id: "dq-incomplete-robot/v1", value: 10, unit: "score_points_per_robot", description: "Evidence-score deduction per missing robot record." },
   dqIncompleteRobotMaxPenalty: { id: "dq-incomplete-robot-cap/v1", value: 30, unit: "score_points", description: "Maximum deduction for missing robot records." },
   dqDuplicateRobotPenalty: { id: "dq-duplicate-robot/v1", value: 25, unit: "score_points", description: "Evidence-score deduction when duplicate robot records are quarantined." },
+  hoursPerDay: { id: "hours-per-calendar-day/v1", value: 24, unit: "hours", description: "Hours in a calendar-day production period." },
 };
 
 const defaults: CalculationOptions = { assumptions };
@@ -310,13 +311,15 @@ export function identifyVarianceDrivers(
   input: FarmDayInput,
   metrics: Pick<DailyMetrics, "feedCost" | "reconciliation">,
   previous?: Pick<DailyMetrics, "feedCost">,
+  customOptions?: Partial<CalculationOptions>,
 ): VarianceDriver[] {
+  const optionSet = optionsWithDefaults(customOptions).assumptions;
   const normalized = quarantineDuplicateRobotRecords(input.robotMilk);
   const drivers: VarianceDriver[] = [];
   for (const event of input.downtime ?? []) {
     if (event.durationHours <= 0) continue;
     const robotMilkKg = normalized.records.find(({ robotId }) => robotId === event.robotId)?.milkKg ?? 0;
-    const productiveHours = Math.max(1, 24 - event.durationHours);
+    const productiveHours = Math.max(1, optionSet.hoursPerDay.value - event.durationHours);
     const estimatedImpact = (robotMilkKg / productiveHours) * event.durationHours;
     drivers.push({
       kind: "robot_downtime",
@@ -324,7 +327,7 @@ export function identifyVarianceDrivers(
       estimatedImpact,
       unit: "kg",
       detail: `${event.robotId} lost an estimated ${estimatedImpact.toFixed(0)} kg during ${event.durationHours.toFixed(1)} hours of downtime.`,
-      assumptionIds: [],
+      assumptionIds: assumptionIds(optionSet.hoursPerDay),
     });
   }
   if (metrics.reconciliation.comparable && metrics.reconciliation.status !== "reconciled") {
@@ -379,7 +382,7 @@ export function calculateDailyMetrics(
   const feedCost = estimateFeedCost(input, robotMilkKg, customOptions);
   const dataQuality = scoreDataQuality(input, reconciliation, normalized.quarantinedRobotIds, customOptions);
   const incomeOverFeedCost = estimateIncomeOverFeedCost(milkValue, feedCost, cows);
-  const varianceDrivers = identifyVarianceDrivers(input, { feedCost, reconciliation }, previous);
+  const varianceDrivers = identifyVarianceDrivers(input, { feedCost, reconciliation }, previous, customOptions);
   return {
     date: input.date,
     milkingCowDays: cows,
