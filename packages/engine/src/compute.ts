@@ -124,8 +124,8 @@ export function quarantineDuplicateRobotRecords(records: RobotMilkRecord[], cust
 }
 
 const pickupState = (tankMilk: TankMilkRecord | undefined, optionSet: AssumptionSet): PickupComparisonState => {
-  if (!tankMilk || tankMilk.pickupOccurred === false || !isFiniteNumber(tankMilk.milkKg) || tankMilk.milkKg === 0) return "no_pickup";
-  if (tankMilk.milkKg < 0 || tankMilk.milkKg > optionSet.maxTankMilkKgPerDay.value) return "invalid_pickup";
+  if (!tankMilk || tankMilk.pickupOccurred === false || tankMilk.milkKg === 0) return "no_pickup";
+  if (!isFiniteNumber(tankMilk.milkKg) || tankMilk.milkKg < 0 || tankMilk.milkKg > optionSet.maxTankMilkKgPerDay.value) return "invalid_pickup";
   return "comparable";
 };
 const validFeedInvoice = (input: FarmDayInput, optionSet: AssumptionSet): boolean => Boolean(
