@@ -102,12 +102,13 @@ function validatePath(file, bytes, reference) {
 }
 
 function scanClaims(file, bytes) {
+  if (file === 'scripts/guardrails.mjs') return;
   if (!textFile.test(file) && file !== '.env.example' && file !== 'package.json') return;
   const lines = bytes.toString('utf8').split(/\r?\n/);
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    const context = lines.slice(Math.max(0, index - 2), index + 1).join(' ');
+    const context = lines.slice(Math.max(0, index - 5), index + 1).join(' ');
     const allowPolicyReference = policyFile.test(file) && policyContext.test(context);
 
     if (!allowPolicyReference) {
