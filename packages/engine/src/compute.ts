@@ -154,7 +154,7 @@ export function estimateMilkValue(
     ...total,
     perCowDay: perCowDay(total, milkingCowDays),
     provenance: {
-      inputs: { robotMilkKg: safeMilkKg, milkPricePerKg: traceNumber(pricePerKg), milkingCowDays: traceNumber(milkingCowDays) },
+      inputs: { robotMilkKg: safeMilkKg, milkPricePerKg: traceNumber(pricePerKg), milkingCowDays: traceNumber(milkingCowDays), denominatorStatus: isValidPositive(milkingCowDays) ? "available" : "no_denominator" },
       sourceProvenance: ["quarantined_robot_records", priceIsValid ? "supplied_milk_price" : "quarantined_milk_price"],
       assumptionIds: assumptionIds(optionSet.milkValueUncertaintyPct, optionSet.maxMilkPricePerKg),
       formula: "productionBasis=robot_records; robotMilkKg × milkPricePerKg, with configured milk-value uncertainty",
@@ -233,7 +233,7 @@ export function estimateFeedCost(
       ...total,
       perCowDay: perCowDay(total, input.milkingCowDays),
       provenance: {
-        inputs: { feedKg, invoiceAmount: cost, milkingCowDays: traceNumber(input.milkingCowDays) },
+        inputs: { feedKg, invoiceAmount: cost, milkingCowDays: traceNumber(input.milkingCowDays), denominatorStatus: isValidPositive(input.milkingCowDays) ? "available" : "no_denominator" },
         sourceProvenance: [`feed_invoice:${input.feedInvoice.invoiceId}`],
         assumptionIds: assumptionIds(optionSet.invoicedFeedUncertaintyPct, optionSet.maxFeedKgPerDay),
         formula: "invoice amount, with configured invoiced-feed uncertainty",
@@ -257,7 +257,7 @@ export function estimateFeedCost(
     ...total,
     perCowDay: perCowDay(total, input.milkingCowDays),
     provenance: {
-      inputs: { productionBasis: "robot_records", robotMilkKg: safeNonnegative(robotMilkKg), expectedFeedKg: traceNumber(input.expectedFeedKg), milkingCowDays: traceNumber(input.milkingCowDays) },
+      inputs: { productionBasis: "robot_records", robotMilkKg: safeNonnegative(robotMilkKg), expectedFeedKg: traceNumber(input.expectedFeedKg), milkingCowDays: traceNumber(input.milkingCowDays), denominatorStatus: isValidPositive(input.milkingCowDays) ? "available" : "no_denominator" },
       sourceProvenance: [input.feedInvoice ? "quarantined_feed_invoice" : "missing_feed_invoice", "modeled_feed_cost"],
       assumptionIds: modelAssumptions,
       formula: expectedFeedIsValid
@@ -383,6 +383,7 @@ export function estimateIncomeOverFeedCost(
         feedCostLow: feedCost.low,
         feedCostHigh: feedCost.high,
         milkingCowDays: traceNumber(milkingCowDays),
+        denominatorStatus: isValidPositive(milkingCowDays) ? "available" : "no_denominator",
       },
       sourceProvenance: ["derived_from_robot_record_milk_value_and_feed_cost"],
       assumptionIds: unique([...milkValue.provenance.assumptionIds, ...feedCost.provenance.assumptionIds]),
