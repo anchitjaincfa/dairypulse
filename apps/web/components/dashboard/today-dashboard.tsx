@@ -26,6 +26,7 @@ import {
   FARM_TIME_ZONE,
   formatCurrency,
   formatQuantity,
+  publishedCurrency,
 } from '../../lib/dashboard-model';
 import type { DashboardScenarioId, ExplainableMetric, UnitSystem } from '../../lib/dashboard-model';
 
@@ -315,36 +316,43 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: ISODate }
               Ranked currency drivers
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Top three engine-traced fixture drivers across the 90-day comparison window.
+              Selected-day engine-traced ranked variance; this view does not backfill historical
+              drivers.
             </p>
           </div>
-          <div className="grid gap-4 lg:grid-cols-3">
-            {model.drivers.map((driver, index) => (
-              <article
-                key={driver.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-slate-950">
-                    #{index + 1} {driver.kind.replaceAll('_', ' ')}
+          {model.drivers.length ? (
+            <div className="grid gap-4 lg:grid-cols-3">
+              {model.drivers.map((driver, index) => (
+                <article
+                  key={driver.id}
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-semibold text-slate-950">
+                      #{index + 1} {driver.kind.replaceAll('_', ' ')}
+                    </p>
+                    <StatusBadge tone={driver.direction === 'adverse' ? 'attention' : 'positive'}>
+                      {driver.direction}
+                    </StatusBadge>
+                  </div>
+                  <p className="mt-3 text-2xl font-semibold text-slate-950">
+                    {publishedCurrency(driver.estimatedImpact, suppressed)}
                   </p>
-                  <StatusBadge tone={driver.direction === 'adverse' ? 'attention' : 'positive'}>
-                    {driver.direction}
-                  </StatusBadge>
-                </div>
-                <p className="mt-3 text-2xl font-semibold text-slate-950">
-                  {suppressed ? 'Withheld' : formatCurrency(driver.estimatedImpact)}
-                </p>
-                <p className="mt-2 text-sm leading-5 text-slate-600">{driver.detail}</p>
-                {driver.impactBasis === 'gross' ? (
-                  <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs leading-4 text-amber-950">
-                    Gross outage figure: sibling-box recovery is not offset.
-                  </p>
-                ) : null}
-                <p className="mt-3 text-xs text-slate-500">Fixture date: {driver.date}</p>
-              </article>
-            ))}
-          </div>
+                  <p className="mt-2 text-sm leading-5 text-slate-600">{driver.detail}</p>
+                  {driver.impactBasis === 'gross' ? (
+                    <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs leading-4 text-amber-950">
+                      Gross outage figure: sibling-box recovery is not offset.
+                    </p>
+                  ) : null}
+                  <p className="mt-3 text-xs text-slate-500">Reporting date: {driver.date}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <Notice tone="neutral" title="No material drivers">
+              Margin within normal range for this selected reporting day.
+            </Notice>
+          )}
         </section>
 
         <section id="trend" aria-labelledby="trend-title">

@@ -20,6 +20,8 @@ export const FARM_TIME_ZONE = 'America/Los_Angeles';
 export type DashboardScenarioId = 'normal' | 'r3-downtime' | 'missing-feed';
 export type UnitSystem = 'metric' | 'us';
 
+export const CURRENCY_PER_COW_DAY_UNIT = 'USD / cow-day';
+
 export type ExplainableMetric = {
   id: 'iofc' | 'milk-value' | 'feed-cost';
   label: string;
@@ -108,31 +110,55 @@ function selectedInput(
   };
 }
 
+function driverRobotIdentity(driver: DashboardDriver) {
+  if (driver.kind !== 'robot_downtime') return 'not-applicable';
+  const robotId = driver.provenance.inputs.robotId;
+  if (typeof robotId === 'string' && robotId.length > 0) return robotId;
+  return driver.detail.match(/^([A-Za-z0-9_-]+)/)?.[1] ?? 'unknown-robot';
+}
+
+function driverSourceIdentity(driver: DashboardDriver) {
+  return [...driver.provenance.sourceProvenance].sort().join(',');
+}
+
+function driverTraceInputIdentity(driver: DashboardDriver) {
+  return Object.entries(driver.provenance.inputs)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([key, value]) => key + '=' + String(value))
+    .join(',');
+}
+
+/**
+ * Removes only an exact repeated driver observation. The identity retains robot and source
+ * provenance, so different same-kind drivers remain independently ranked on the selected day.
+ */
+export function dedupeTodayDrivers(drivers: DashboardDriver[]) {
+  const uniqueDrivers = new Map<string, DashboardDriver>();
+  for (const driver of drivers) {
+    const identity = [
+      driver.date,
+      driver.kind,
+      driverRobotIdentity(driver),
+      driverSourceIdentity(driver),
+      driverTraceInputIdentity(driver),
+      driver.direction,
+      driver.impactBasis,
+      driver.estimatedImpact.toFixed(6),
+      driver.detail,
+    ].join('|');
+    if (!uniqueDrivers.has(identity)) uniqueDrivers.set(identity, driver);
+  }
+  return [...uniqueDrivers.values()];
+}
+
 function selectedDrivers(metrics: DailyMetrics): DashboardDriver[] {
-  const candidates: DashboardDriver[] = [
-    ...metrics.varianceDrivers.map((driver, driverIndex) => ({
+  return dedupeTodayDrivers(
+    metrics.varianceDrivers.map((driver, driverIndex) => ({
       ...driver,
       id: metrics.date + '-' + driver.kind + '-' + driverIndex,
       date: metrics.date,
     })),
-    ...allMetrics.flatMap((day, dayIndex) =>
-      day.varianceDrivers.map((driver, driverIndex) => ({
-        ...driver,
-        id: day.date + '-' + driver.kind + '-' + dayIndex + '-' + driverIndex,
-        date: day.date,
-      })),
-    ),
-  ];
-  const used = new Set<string>();
-  return candidates
-    .filter((driver) => {
-      const key = driver.date + ':' + driver.kind + ':' + driver.estimatedImpact.toFixed(3);
-      if (used.has(key)) return false;
-      used.add(key);
-      return true;
-    })
-    .sort((left, right) => right.estimatedImpact - left.estimatedImpact)
-    .slice(0, 3);
+  ).slice(0, 3);
 }
 
 function missingSources(metrics: DailyMetrics) {
@@ -179,7 +205,7 @@ export function buildDashboardModel(
         value: metrics.incomeOverFeedCost.estimated,
         low: metrics.incomeOverFeedCost.low,
         high: metrics.incomeOverFeedCost.high,
-        unit: 'USD / cow-day',
+        unit: CURRENCY_PER_COW_DAY_UNIT,
         provenance: 'estimated',
         trace: metrics.incomeOverFeedCost.provenance,
       },
@@ -223,6 +249,10 @@ export function formatCurrency(value: number | null, digits = 2) {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
   }).format(value);
+}
+
+export function publishedCurrency(value: number | null, isSuppressed: boolean) {
+  return isSuppressed ? 'Withheld' : formatCurrency(value);
 }
 
 export function formatQuantity(value: number | null, units: UnitSystem) {
