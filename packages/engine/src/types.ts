@@ -43,30 +43,30 @@ export interface FarmDayInput {
 }
 
 export type AssumptionKey =
-  | "milkValueUncertaintyPct"
-  | "invoicedFeedUncertaintyPct"
-  | "modeledFeedUncertaintyPct"
-  | "defaultEstimatedFeedCostPerKg"
-  | "defaultFeedKgPerMilkKg"
-  | "digestDqThreshold"
-  | "reconciliationStablePct"
-  | "reconciliationReviewPct"
-  | "dqMissingFeedInvoicePenalty"
-  | "dqReconciliationReviewPenalty"
-  | "dqReconciliationInvestigatePenalty"
-  | "dqIncompleteRobotPenalty"
-  | "dqIncompleteRobotMaxPenalty"
-  | "dqDuplicateRobotPenalty"
-  | "dqQuarantinedRobotPenalty"
-  | "dqInvalidTankPenalty"
-  | "dqInvalidFeedInvoicePenalty"
-  | "dqInvalidMilkPricePenalty"
-  | "dqNoCowDenominatorPenalty"
-  | "hoursPerDay"
-  | "maxRobotMilkKgPerDay"
-  | "maxTankMilkKgPerDay"
-  | "maxMilkPricePerKg"
-  | "maxFeedKgPerDay";
+  | 'milkValueUncertaintyPct'
+  | 'invoicedFeedUncertaintyPct'
+  | 'modeledFeedUncertaintyPct'
+  | 'defaultEstimatedFeedCostPerKg'
+  | 'defaultFeedKgPerMilkKg'
+  | 'digestDqThreshold'
+  | 'reconciliationStablePct'
+  | 'reconciliationReviewPct'
+  | 'dqMissingFeedInvoicePenalty'
+  | 'dqReconciliationReviewPenalty'
+  | 'dqReconciliationInvestigatePenalty'
+  | 'dqIncompleteRobotPenalty'
+  | 'dqIncompleteRobotMaxPenalty'
+  | 'dqDuplicateRobotPenalty'
+  | 'dqQuarantinedRobotPenalty'
+  | 'dqInvalidTankPenalty'
+  | 'dqInvalidFeedInvoicePenalty'
+  | 'dqInvalidMilkPricePenalty'
+  | 'dqNoCowDenominatorPenalty'
+  | 'hoursPerDay'
+  | 'maxRobotMilkKgPerDay'
+  | 'maxTankMilkKgPerDay'
+  | 'maxMilkPricePerKg'
+  | 'maxFeedKgPerDay';
 
 export interface Assumption {
   /** Immutable, versioned identifier surfaced in calculation traces. */
@@ -102,7 +102,7 @@ export interface PerCowDayEstimate {
   low: number | null;
   high: number | null;
   relativeBandPct: number | null;
-  denominatorStatus: "available" | "no_denominator";
+  denominatorStatus: 'available' | 'no_denominator';
   milkingCowDays: number | null;
 }
 
@@ -110,25 +110,27 @@ export interface MilkValueEstimate extends BoundedEstimate {
   milkKg: number;
   pricePerKg: number;
   /** Revenue and modeled-feed production basis is always quarantined robot records. */
-  source: "robot_records";
+  source: 'robot_records';
   perCowDay: PerCowDayEstimate;
   provenance: CalculationTrace;
 }
 
-export type MissingInvoiceFallbackPolicy = "invoice_present" | "retain_raw_estimate_digest_suppressed";
+export type MissingInvoiceFallbackPolicy =
+  | 'invoice_present'
+  | 'retain_raw_estimate_digest_suppressed';
 
 export interface FeedCostEstimate extends BoundedEstimate {
   feedKg: number;
   cost: number;
   costPerKg: number;
-  source: "invoice" | "modeled";
+  source: 'invoice' | 'modeled';
   fallbackPolicy: MissingInvoiceFallbackPolicy;
   perCowDay: PerCowDayEstimate;
   provenance: CalculationTrace;
 }
 
-export type ReconciliationStatus = "reconciled" | "review" | "investigate" | "not_comparable";
-export type PickupComparisonState = "comparable" | "no_pickup" | "invalid_pickup";
+export type ReconciliationStatus = 'reconciled' | 'review' | 'investigate' | 'not_comparable';
+export type PickupComparisonState = 'comparable' | 'no_pickup' | 'invalid_pickup';
 
 export interface RobotTankReconciliation {
   robotMilkKg: number;
@@ -142,15 +144,15 @@ export interface RobotTankReconciliation {
 }
 
 export type DqReasonCode =
-  | "MISSING_FEED_INVOICE"
-  | "ROBOT_TO_TANK_DRIFT"
-  | "INCOMPLETE_ROBOT_COVERAGE"
-  | "DUPLICATE_ROBOT_RECORD"
-  | "QUARANTINED_ROBOT_RECORD"
-  | "INVALID_TANK_PICKUP"
-  | "INVALID_FEED_INVOICE"
-  | "INVALID_MILK_PRICE"
-  | "NO_COW_DENOMINATOR";
+  | 'MISSING_FEED_INVOICE'
+  | 'ROBOT_TO_TANK_DRIFT'
+  | 'INCOMPLETE_ROBOT_COVERAGE'
+  | 'DUPLICATE_ROBOT_RECORD'
+  | 'QUARANTINED_ROBOT_RECORD'
+  | 'INVALID_TANK_PICKUP'
+  | 'INVALID_FEED_INVOICE'
+  | 'INVALID_MILK_PRICE'
+  | 'NO_COW_DENOMINATOR';
 
 export interface DqReason {
   code: DqReasonCode;
@@ -161,7 +163,7 @@ export interface DqReason {
 
 export interface QuarantinedRobotRecord {
   robotId: RobotId;
-  reason: "duplicate" | "nonpositive_or_nonfinite" | "implausible";
+  reason: 'duplicate' | 'nonpositive_or_nonfinite' | 'implausible';
 }
 
 export interface DataQualityScore {
@@ -174,27 +176,27 @@ export interface DataQualityScore {
 }
 
 export type VarianceDriverKind =
-  | "robot_downtime"
-  | "reconciliation_gap"
-  | "feed_cost_change"
-  | "missing_feed_invoice";
+  | 'robot_downtime'
+  | 'reconciliation_gap'
+  | 'feed_cost_change'
+  | 'missing_feed_invoice';
 
 export interface VarianceDriver {
   kind: VarianceDriverKind;
-  classification: "ranked_variance" | "uncertainty";
-  direction: "adverse" | "favorable" | "neutral";
+  classification: 'ranked_variance' | 'uncertainty';
+  direction: 'adverse' | 'favorable' | 'neutral';
   /** All driver impacts are normalized to currency. */
   estimatedImpact: number;
-  unit: "currency";
+  unit: 'currency';
   /** Downtime loss is gross; it does not offset possible sibling-box recovery. */
-  impactBasis: "gross" | "net" | "uncertainty";
+  impactBasis: 'gross' | 'net' | 'uncertainty';
   detail: string;
   provenance: CalculationTrace;
 }
 
 /** Primary IOFC values are expressed in currency per cow-day when a denominator is available. */
 export interface IncomeOverFeedCostEstimate extends PerCowDayEstimate {
-  basis: "currency_per_cow_day";
+  basis: 'currency_per_cow_day';
   total: BoundedEstimate;
   provenance: CalculationTrace;
 }
@@ -202,13 +204,13 @@ export interface IncomeOverFeedCostEstimate extends PerCowDayEstimate {
 export interface CalculationContext {
   /** Prior records, ordered oldest to newest. The last seven feed outage baselines. */
   trailingFarmDays?: FarmDayInput[];
-  previousMetrics?: Pick<DailyMetrics, "feedCost">;
+  previousMetrics?: Pick<DailyMetrics, 'feedCost'>;
 }
 
 export interface DailyMetrics {
   date: ISODate;
   milkingCowDays: number | null;
-  productionBasis: "robot_records";
+  productionBasis: 'robot_records';
   milkValue: MilkValueEstimate;
   feedCost: FeedCostEstimate;
   /** The primary result: estimated Income Over Feed Cost per cow-day. */
@@ -223,7 +225,7 @@ export interface DailyMetrics {
 }
 
 export interface FarmDigest {
-  status: "available" | "suppressed";
+  status: 'available' | 'suppressed';
   dqScore: number;
   dqThreshold: number;
   reasonCodes: DqReasonCode[];

@@ -36,7 +36,7 @@ Component-based milk pricing (for example, fat or protein adjustments) is intent
 ## Usage
 
 ```ts
-import { calculateDailyMetrics, composeDigest, syntheticFarmDays } from "@farm-ops/metrics-engine";
+import { calculateDailyMetrics, composeDigest, syntheticFarmDays } from '@farm-ops/metrics-engine';
 
 const metrics = calculateDailyMetrics(syntheticFarmDays[7], {
   trailingFarmDays: syntheticFarmDays.slice(0, 7),

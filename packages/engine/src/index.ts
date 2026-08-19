@@ -9,8 +9,8 @@ export {
   quarantineDuplicateRobotRecords,
   reconcileRobotToTank,
   scoreDataQuality,
-} from "./compute";
-export type { NormalizedRobotMilk } from "./compute";
+} from './compute';
+export type { NormalizedRobotMilk } from './compute';
 export {
   buildSyntheticFarmDays,
   missingFeedInvoiceDate,
@@ -18,7 +18,7 @@ export {
   syntheticFarmDays,
   syntheticRobotIds,
   syntheticScenarios,
-} from "./fixtures";
+} from './fixtures';
 export type {
   Assumption,
   AssumptionKey,
@@ -51,4 +51,4 @@ export type {
   TraceValue,
   VarianceDriver,
   VarianceDriverKind,
-} from "./types";
+} from './types';
