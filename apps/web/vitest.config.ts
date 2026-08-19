@@ -2,9 +2,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   esbuild: {
-    jsx: "automatic"
+    jsx: "automatic",
   },
   test: {
-    environment: "node"
-  }
+    environment: "node",
+  },
 });
