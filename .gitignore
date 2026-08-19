@@ -1,0 +1,38 @@
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Local editor and operating-system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Secrets and local configuration
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Real-world or sensitive operational data must never enter this prototype.
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+*.p12
+data/raw/
+data/private/
+data/uploads/
+exports/
+backups/
