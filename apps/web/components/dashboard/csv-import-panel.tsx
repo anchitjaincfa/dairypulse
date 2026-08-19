@@ -29,9 +29,11 @@ function formatBytes(bytes: number) {
 
 export function CsvImportPanel({
   onChoose,
+  fixtureQuarantinedRows = 0,
   className,
 }: {
   onChoose?: (metadata: CsvFileMetadata) => void;
+  fixtureQuarantinedRows?: number;
   className?: string;
 }) {
   const inputId = useId();
@@ -85,15 +87,9 @@ export function CsvImportPanel({
             <caption className="sr-only">Fixed DairyPulse CSV column mapping</caption>
             <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-600">
               <tr>
-                <th scope="col" className="px-3 py-2">
-                  Column
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Meaning
-                </th>
-                <th scope="col" className="px-3 py-2">
-                  Required
-                </th>
+                <th scope="col" className="px-3 py-2">Column</th>
+                <th scope="col" className="px-3 py-2">Meaning</th>
+                <th scope="col" className="px-3 py-2">Required</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -141,8 +137,8 @@ export function CsvImportPanel({
         </label>
         {file ? (
           <span className="text-sm text-slate-700">
-            <span className="font-semibold text-slate-950">{file.name}</span> (
-            {formatBytes(file.sizeBytes)}) chosen locally
+            <span className="font-semibold text-slate-950">{file.name}</span> ({formatBytes(file.sizeBytes)})
+            {' '}chosen locally
           </span>
         ) : (
           <span className="text-sm text-slate-600">No file chosen</span>
@@ -173,8 +169,8 @@ export function CsvImportPanel({
               <dd className="font-semibold text-slate-950">0</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-600">Quarantined rows</dt>
-              <dd className="font-semibold text-slate-950">0</dd>
+              <dt className="text-xs text-slate-600">Fixture quarantined rows</dt>
+              <dd className="font-semibold text-slate-950">{fixtureQuarantinedRows}</dd>
             </div>
             <div>
               <dt className="text-xs text-slate-600">Result</dt>
@@ -182,7 +178,8 @@ export function CsvImportPanel({
             </div>
           </dl>
           <p className="mt-2 text-xs leading-4 text-slate-600">
-            This is deliberately a metadata-only preview; it does not parse the selected file.
+            The quarantine count comes from a synthetic validation fixture. The selected file remains
+            unopened and is never parsed.
           </p>
         </div>
       ) : null}

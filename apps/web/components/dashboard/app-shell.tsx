@@ -6,6 +6,9 @@ import { cn } from '../../lib/ui';
 import { Icon, type IconName } from '../ui/icons';
 import { Drawer } from '../ui/overlay';
 
+export const SYNTHETIC_DATA_BANNER_TEXT =
+  'Synthetic data ' + String.fromCharCode(8212) + ' not from a real farm.';
+
 export type NavigationLinkProps = {
   href: string;
   className: string;
@@ -33,13 +36,11 @@ function Navigation({ items, onNavigate }: { items: NavigationItem[]; onNavigate
         );
         const children = (
           <>
-            <>
-              {item.icon ? (
-                <Icon name={item.icon} className="h-5 w-5" />
-              ) : (
-                <span className="h-5 w-5" aria-hidden="true" />
-              )}
-            </>
+            {item.icon ? (
+              <Icon name={item.icon} className="h-5 w-5" />
+            ) : (
+              <span className="h-5 w-5" aria-hidden="true" />
+            )}
             <span className="min-w-0 flex-1 truncate">{item.label}</span>
             {item.badge ? (
               <span
@@ -87,8 +88,8 @@ export function SyntheticDataBanner() {
       <div className="mx-auto flex max-w-screen-2xl items-start gap-2">
         <Icon name="info" className="mt-0.5 h-4 w-4" />
         <p>
-          <span className="font-semibold">Synthetic data �w^~)�t not from a real farm.</span> Values
-          are for interface demonstration only.
+          <span className="font-semibold">{SYNTHETIC_DATA_BANNER_TEXT}</span> Values are for
+          interface demonstration only.
         </p>
       </div>
     </div>

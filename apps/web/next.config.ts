@@ -35,6 +35,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  transpilePackages: ['@farm-ops/metrics-engine'],
   async headers() {
     return [
       {
