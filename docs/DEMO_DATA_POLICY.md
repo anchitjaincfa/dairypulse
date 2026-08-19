@@ -7,10 +7,23 @@ be plausible enough to make a scenario understandable, but it must not be
 copied, transformed, inferred, or aggregated from a real farm, person, vendor,
 inbox, report, device, service, or public dataset.
 
-Do not commit CSV, spreadsheet, database, export, backup, log, image, or
-document artifacts containing operational information. The repository guard
-rejects common data and secret file formats. Demo scenarios belong in readable,
-reviewed source fixtures with generic names and intentionally rounded values.
+Do not commit CSV, spreadsheet, database, export, backup, log, image,
+screenshot, browser capture, vendor-console artifact, or document containing
+operational information. The repository guard rejects common data and secret
+file formats.
+
+## Narrow fixture exception
+
+CSV and TSV remain blocked by default. A future fixture is permitted only if it
+is located beneath root `fixtures/**`, is no larger than 64 KiB, and includes
+the exact marker `DAIRYPULSE_SYNTHETIC_FIXTURE` within its first 2 KiB. This is
+an exception for small textual fixtures only. XLSX, databases, archives,
+captures, backups, and secret-bearing formats are forbidden everywhere, even
+under `fixtures/**`.
+
+The marker signals that the fixture was intentionally invented. It does not
+reduce the review requirement: values, names, and scenarios must still be newly
+created and clearly synthetic.
 
 ## Required labeling
 
