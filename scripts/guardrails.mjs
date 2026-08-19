@@ -6,20 +6,22 @@ const fixtureMarker = 'DAIRYPULSE_SYNTHETIC_FIXTURE';
 const fixtureDirectory = 'fixtures/';
 const maxFixtureBytes = 64 * 1024;
 const fixtureMarkerBytes = 2 * 1024;
-const textFile = /\.(cjs|cts|css|html|ini|js|jsx|json|md|mdx|mjs|mts|scss|svg|toml|ts|tsx|txt|ya?ml)$/i;
+const textFile =
+  /\.(cjs|cts|css|html|ini|js|jsx|json|md|mdx|mjs|mts|scss|svg|toml|ts|tsx|txt|ya?ml)$/i;
 const fixtureExtension = /\.(csv|tsv)$/i;
 const forbiddenExtension =
   /\.(7z|accdb|avro|bak|bz2|csv|db|dmp|dump|gz|har|jks|jsonl|kdbx|key|ldf|mdb|mdf|ndjson|orc|ovpn|p12|parquet|pcap|pcapng|pem|pfx|ppk|rar|sqlite|sqlite3|tar|tsv|xls|xlsx|xz|zip)$/i;
-const riskyName =
-  /(^|\/)(id_rsa|known_hosts|real-data|customer-data|farm-export)(?:$|\/)/i;
+const riskyName = /(^|\/)(id_rsa|known_hosts|real-data|customer-data|farm-export)(?:$|\/)/i;
 const claimRules = [
   {
     label: 'vendor-affiliation',
-    pattern: /\b(official|certified|authorized|approved)\s+(partner|integration|connector|vendor)\b/i,
+    pattern:
+      /\b(official|certified|authorized|approved)\s+(partner|integration|connector|vendor)\b/i,
   },
   {
     label: 'live-data',
-    pattern: /\b(live|real[- ]time)\s+(farm|telemetry|operational|production)\s+(data|monitoring|feed|metrics?)\b/i,
+    pattern:
+      /\b(live|real[- ]time)\s+(farm|telemetry|operational|production)\s+(data|monitoring|feed|metrics?)\b/i,
   },
   {
     label: 'guaranteed-financial-outcome',
@@ -34,8 +36,10 @@ const claimRules = [
     pattern: /\b(financial|investment|accounting)\s+advice\b/i,
   },
 ];
-const policyContext = /\b(avoid|do not|does not|must not|never|forbid|prohibit|disallow|reject|no)\b/i;
-const policyFile = /^(CONTRIBUTING\.md|README\.md|SECURITY\.md|docs\/|\.github\/PULL_REQUEST_TEMPLATE\.md)/;
+const policyContext =
+  /\b(avoid|do not|does not|must not|never|forbid|prohibit|disallow|reject|no)\b/i;
+const policyFile =
+  /^(CONTRIBUTING\.md|README\.md|SECURITY\.md|docs\/|\.github\/PULL_REQUEST_TEMPLATE\.md)/;
 const adapterEnvironment =
   /\b(DATABASE_URL|DIRECT_URL|SUPABASE_URL|FIREBASE_CONFIG|TWILIO_[A-Z_]*|SENDGRID_[A-Z_]*|SMTP_[A-Z_]*|VENDOR_API[A-Z_]*|LIVE_API[A-Z_]*)\b/;
 const violations = [];
@@ -136,18 +140,29 @@ function scanCurrentState(files) {
 function scanHistory() {
   const shallow = git(['rev-parse', '--is-shallow-repository']).trim();
   if (shallow === 'true') {
-    violations.push('Full-history scan requires a non-shallow clone. Fetch complete history before CI.');
+    violations.push(
+      'Full-history scan requires a non-shallow clone. Fetch complete history before CI.',
+    );
     return;
   }
 
-  const commits = git(['log', '--all', '--format=%H'])
-    .trim()
-    .split('\n')
-    .filter(Boolean);
+  const commits = git(['log', '--all', '--format=%H']).trim().split('\n').filter(Boolean);
 
   for (const commit of commits) {
     const addedFiles = nullSeparated(
-      git(['diff-tree', '--root', '--no-commit-id', '--diff-filter=A', '-r', '--name-only', '-z', commit], null),
+      git(
+        [
+          'diff-tree',
+          '--root',
+          '--no-commit-id',
+          '--diff-filter=A',
+          '-r',
+          '--name-only',
+          '-z',
+          commit,
+        ],
+        null,
+      ),
     );
 
     for (const file of addedFiles) {
@@ -166,7 +181,10 @@ function enforceDemoContract(files) {
   if (!files.includes('apps/web/package.json')) return;
 
   const nextConfig = readCurrentFile('apps/web/next.config.ts');
-  if (nextConfig === null || !nextConfig.toString('utf8').includes('productionBrowserSourceMaps: false')) {
+  if (
+    nextConfig === null ||
+    !nextConfig.toString('utf8').includes('productionBrowserSourceMaps: false')
+  ) {
     violations.push('apps/web must disable productionBrowserSourceMaps in next.config.ts.');
   }
 
@@ -182,7 +200,9 @@ function enforceDemoContract(files) {
   });
 
   if (!hasSyntheticBannerTest) {
-    violations.push('apps/web requires a test that asserts the visible Synthetic data boundary banner.');
+    violations.push(
+      'apps/web requires a test that asserts the visible Synthetic data boundary banner.',
+    );
   }
 }
 
