@@ -72,8 +72,8 @@ function useAccessibleDialog(
         surface.focus();
         return;
       }
-      const first = elements[0];
-      const last = elements[elements.length - 1];
+      const first = elements[0]!;
+      const last = elements[elements.length - 1]!;
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
