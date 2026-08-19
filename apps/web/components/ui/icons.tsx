@@ -38,7 +38,7 @@ const paths: Record<IconName, ReactNode> = {
   map: <><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" /><path d="M9 3v15M15 6v15" /></>,
   file: <><path d="M6 3h8l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v5h5M8 13h8M8 17h6" /></>,
   arrowRight: <path d="M5 12h14M13 6l6 6-6 6" />,
-  refresh: <><path d="M20 11a8 8 0 0 0-14.8-4.2L3 9M3 4v5h5M3 4v5h5M4 13a8 8 0 0 0 14.8 4.2L21 15M21 20v-5h-5" /></>,
+  refresh: <><path d="M20 11a8 8 0 0 0-14.8-4.2L3 9M3 4v5h5M4 13a8 8 0 0 0 14.8 4.2L21 15M21 20v-5h-5" /></>,
 };
 
 export function Icon({ name, className, title, ...props }: IconProps) {
