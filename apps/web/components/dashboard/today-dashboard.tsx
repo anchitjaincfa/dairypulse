@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import type { ISODate } from '@farm-ops/metrics-engine';
 import {
   AppShell,
   AssumptionsDrawer,
@@ -26,7 +27,11 @@ import {
   formatCurrency,
   formatQuantity,
 } from '../../lib/dashboard-model';
-import type { DashboardScenarioId, ExplainableMetric, UnitSystem } from '../../lib/dashboard-model';
+import type {
+  DashboardScenarioId,
+  ExplainableMetric,
+  UnitSystem,
+} from '../../lib/dashboard-model';
 
 const scenarios: Scenario[] = [
   {
@@ -71,7 +76,7 @@ function explanationTitle(metric: ExplainableMetric) {
   return metric.label + ' calculation';
 }
 
-export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string }) {
+export function TodayDashboard({ initialFarmDate }: { initialFarmDate: ISODate }) {
   const [scenario, setScenario] = useState<DashboardScenarioId>('normal');
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const [assumptionsOpen, setAssumptionsOpen] = useState(false);
@@ -231,9 +236,7 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string })
             <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <p className="text-sm font-medium text-slate-700">Feed evidence</p>
               <p className="mt-1 text-2xl font-semibold text-slate-950">
-                {model.metrics.feedCost.source === 'invoice'
-                  ? 'Invoice present'
-                  : 'Invoice missing'}
+                {model.metrics.feedCost.source === 'invoice' ? 'Invoice present' : 'Invoice missing'}
               </p>
               <p className="mt-2 text-xs text-slate-600">
                 {model.metrics.feedCost.source === 'invoice'
@@ -248,9 +251,7 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string })
                   ? (reconciliation.variancePct ?? 0).toFixed(1) + '%'
                   : 'Not comparable'}
               </p>
-              <p className="mt-2 text-xs text-slate-600">
-                Tank values never replace robot production.
-              </p>
+              <p className="mt-2 text-xs text-slate-600">Tank values never replace robot production.</p>
             </article>
             <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <p className="text-sm font-medium text-slate-700">Data-quality state</p>
@@ -280,9 +281,7 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string })
                 state: 'suppressed' as const,
                 dataQualityScore: model.digest.dqScore,
                 threshold: model.digest.dqThreshold,
-                missingSources: model.missingSources.length
-                  ? model.missingSources
-                  : ['Feed invoice'],
+                missingSources: model.missingSources.length ? model.missingSources : ['Feed invoice'],
                 currencyOutput: 0 as const,
               }
             : {
@@ -319,10 +318,7 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string })
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
             {model.drivers.map((driver, index) => (
-              <article
-                key={driver.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-              >
+              <article key={driver.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-semibold text-slate-950">
                     #{index + 1} {driver.kind.replaceAll('_', ' ')}
@@ -361,8 +357,7 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string })
               Measured reconciliation
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Robot records and tank pickup are displayed side by side; the calculation keeps them
-              distinct.
+              Robot records and tank pickup are displayed side by side; the calculation keeps them distinct.
             </p>
           </div>
           <RobotTankReconciliationTable
@@ -388,8 +383,7 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string })
               CSV schema demonstration
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              The flow validates a fixed mapping and fixture quarantine state without reading the
-              selected file.
+              The flow validates a fixed mapping and fixture quarantine state without reading the selected file.
             </p>
           </div>
           <CsvImportPanel fixtureQuarantinedRows={model.quarantineFixtureCount} />
@@ -420,16 +414,12 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string })
               <h3 className="text-sm font-semibold text-slate-950">Declared inputs</h3>
               {suppressed ? (
                 <p className="mt-2 text-sm text-slate-600">
-                  Input values are withheld with the suppressed digest; formula and identifiers
-                  remain visible.
+                  Input values are withheld with the suppressed digest; formula and identifiers remain visible.
                 </p>
               ) : (
                 <dl className="mt-2 divide-y divide-slate-200 rounded-lg border border-slate-200">
                   {Object.entries(explaining.trace.inputs).map(([name, value]) => (
-                    <div
-                      key={name}
-                      className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3 text-sm"
-                    >
+                    <div key={name} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-3 text-sm">
                       <dt className="font-medium text-slate-700">{name}</dt>
                       <dd className="max-w-48 break-words text-right tabular-nums text-slate-950">
                         {String(value)}
@@ -451,10 +441,7 @@ export function TodayDashboard({ initialFarmDate }: { initialFarmDate: string })
               <h3 className="text-sm font-semibold text-slate-950">Assumption IDs</h3>
               <ul className="mt-2 space-y-1">
                 {explaining.trace.assumptionIds.map((id) => (
-                  <li
-                    key={id}
-                    className="rounded bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700"
-                  >
+                  <li key={id} className="rounded bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700">
                     {id}
                   </li>
                 ))}

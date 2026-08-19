@@ -1,6 +1,6 @@
 export type ClassValue = string | false | null | undefined;
 
-function splitModifier(token: string) {
+function splitModifier(token: string): [string, string] {
   let bracketDepth = 0;
   let lastColon = -1;
   for (let index = 0; index < token.length; index += 1) {
@@ -18,22 +18,22 @@ function tailwindGroup(token: string) {
   const [modifier, value] = splitModifier(token);
   const grouped = (group: string) => modifier + group;
   const edge = value.match(/^(p|m)(x|y|t|r|b|l|s|e)?-/);
-  if (edge) return grouped(edge[1] + (edge[2] || ''));
+  if (edge) return grouped(edge[1]! + (edge[2] || ''));
   const dimension = value.match(/^(w|min-w|max-w|h|min-h|max-h)-/);
-  if (dimension) return grouped(dimension[1]);
+  if (dimension) return grouped(dimension[1]!);
   const grid = value.match(/^(grid-cols|grid-rows|auto-cols|auto-rows|grid-flow)-/);
-  if (grid) return grouped(grid[1]);
+  if (grid) return grouped(grid[1]!);
   const gap = value.match(/^(gap|gap-x|gap-y)-/);
-  if (gap) return grouped(gap[1]);
+  if (gap) return grouped(gap[1]!);
   const radius = value.match(/^(rounded|rounded-[trblse]{1,2})($|-)/);
-  if (radius) return grouped(radius[1]);
+  if (radius) return grouped(radius[1]!);
   const overflow = value.match(/^overflow(-[xy])?-/);
   if (overflow) return grouped('overflow' + (overflow[1] || ''));
   if (/^bg-/.test(value)) return grouped('bg');
   if (/^border-(?![trblxyse]($|-))/.test(value)) return grouped('border-color');
   if (value === 'border' || /^border-[0-9]/.test(value)) return grouped('border-width');
   const borderSide = value.match(/^border-([trblxyse])($|-[0-9])/);
-  if (borderSide) return grouped('border-' + borderSide[1] + '-width');
+  if (borderSide) return grouped('border-' + borderSide[1]! + '-width');
   if (/^text-(left|center|right|justify)$/.test(value)) return grouped('text-align');
   if (/^text-(xs|sm|base|lg|xl|[2-9]xl|\[.+\])$/.test(value)) return grouped('text-size');
   if (/^text-/.test(value)) return grouped('text-color');
