@@ -6,9 +6,11 @@ export {
   estimateIncomeOverFeedCost,
   estimateMilkValue,
   identifyVarianceDrivers,
+  quarantineDuplicateRobotRecords,
   reconcileRobotToTank,
   scoreDataQuality,
 } from "./compute";
+export type { NormalizedRobotMilk } from "./compute";
 export {
   buildSyntheticFarmDays,
   missingFeedInvoiceDate,
@@ -18,8 +20,12 @@ export {
   syntheticScenarios,
 } from "./fixtures";
 export type {
+  Assumption,
+  AssumptionKey,
+  AssumptionSet,
   BoundedEstimate,
   CalculationOptions,
+  CalculationTrace,
   DataQualityScore,
   DailyMetrics,
   DowntimeEvent,
@@ -37,6 +43,7 @@ export type {
   RobotMilkRecord,
   RobotTankReconciliation,
   TankMilkRecord,
+  TraceValue,
   VarianceDriver,
   VarianceDriverKind,
 } from "./types";

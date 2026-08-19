@@ -43,6 +43,7 @@ export function buildSyntheticFarmDays(): FarmDayInput[] {
 
     return {
       date,
+      milkingCowDays: 240,
       robotMilk,
       tankMilk: { milkKg: tankMilkKg, measuredAt: `${date}T23:50:00Z` },
       ...(hasFeedInvoice
