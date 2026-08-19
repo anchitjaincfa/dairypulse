@@ -1,6 +1,9 @@
 name: Refresh engine lockfile
 
 on:
+  push:
+    branches:
+      - agent/metrics-engine
   workflow_dispatch:
 
 permissions:
